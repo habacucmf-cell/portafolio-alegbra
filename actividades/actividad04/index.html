@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Conversiones de Números Complejos</title>
+
+    <meta name="institucion" content="Tecnológico de Software">
+    <meta name="materia" content="[Nombre de la materia]">
+    <meta name="docente" content="[Nombre del docente]">
+    <meta name="alumno" content="[Nombre del alumno]">
+    <meta name="grupo" content="[Tu grupo]">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Roboto+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==================== RESET BÁSICO =================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ==================== VARIABLES DE COLOR =================== */
+        :root {
+            --primary: #4a6fa5;
+            --primary-dark: #345280;
+            --secondary: #6d98ba;
+            --accent: #ff7e5f;
+            --accent-hover: #e86a4c;
+            --light-bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-dark: #2c3e50;
+            --text-light: #546e7a;
+            --border: #e0e0e0;
+            --success: #4caf50;
+            --error: #e74c3c;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        /* ==================== ESTRUCTURA GENERAL ===================== */
+        body {
+            font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+            background: linear-gradient(135deg, #0457d4 0%, #12a4e7 100%);
+            padding: 20px;
+            line-height: 1.6;
+            min-height: 100vh;
+            color: var(--text-dark);
+            color: white; /* Corregido: 'color:subtitle(white);' no es válido, asumiendo que querías color: white; */
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow); /* Agregado: falta ';' al final */
+            padding: 30px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* ==================== ANIMACIONES ==================== */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes highlight {
+            0% { background-color: rgba(74, 111, 165, 0.1); }
+            100% { background-color: transparent; }
+        }
+
+        /* ==================== ENCABEZADOS ===================== */
+        h1 {
+            text-align: center;
+            color: var(--primary-dark);
+            margin-bottom: 30px;
+            font-weight: 600;
+            font-size: 32px;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 20px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+        }
+
+        h2::before {
+            content: '';
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: var(--secondary);
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        /* ==================== INSTRUCCIONES ==================== */
+        .instructions {
+            background-color: rgba(109, 152, 186, 0.1);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-size: 15px;
+            color: var(--text-light);
+            border-left: 4px solid var(--secondary);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+            position: relative;
+            padding-left: 5px;
+        }
+
+        .instructions li::before {
+            content: '•';
+            color: var(--accent);
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-left: -1em;
+        }
+
+        /* ==================== SECCIONES DE FORMULARIO ================ */
+        .form-section {
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            background: var(--card-bg);
+            transition: var(--transition);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .form-section:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .input-group:last-child {
+            margin-bottom: 0;
+        }
+
+        /* ==================== ETIQUETAS Y OPERADORES ==================== */
+        label {
+            min-width: 20px;
+            font-weight: 500;
+            color: var(--text-light);
+            font-size: 16px;
+        }
+
+        .operator {
+            font-size: 16px;
+            color: var(--primary);
+            margin: 0 5px;
+            font-weight: 500;
+        }
+
+        /* ==================== CAMPOS DE ENTRADA ==================== */
+        input[type="text"] {
+            width: 100px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            text-align: center;
+            font-family: 'Roboto Mono', monospace;
+            transition: var(--transition);
+            background: var(--light-bg);
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.2);
+            transform: translateY(-2px);
+        }
+
+        input[readonly] {
+            background-color: #f0f0f0 !important;
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        /* ==================== RESULTADOS ==================== */
+        .result {
+            background-color: var(--light-bg);
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid var(--primary);
+            font-family: 'Roboto Mono', monospace;
+            font-size: 16px;
+            color: var(--text-dark);
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            transition: var(--transition);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .result.highlight {
+            animation: highlight 1s ease;
+        }
+
+        /* ==================== BOTÓN LIMPIAR ==================== */
+        .clear-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            font-weight: 500;
+            transition: var(--transition);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .clear-btn:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .clear-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .input-group {
+                justify-content: center;
+            }
+
+            input[type="text"] {
+                width: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Información del proyecto movida al body, dentro de un header -->
+    <header style="text-align: center; margin-bottom: 20px; color: white;">
+        <h3>Tecnológico de Software</h3>
+        <p>Fundamentos de Álgebra - Jorge Pedrozo</p>
+        <p>David Habacuc Mandujano Franco 1B</p>
+    </header>
+
+    <div class="container">
+        <button onclick="history.back()" class="back-btn">⬅ Regresar</button>
+        <h1>Calculadora de Conversiones de Números Complejos</h1>
+        <div class="instructions">
+            <strong>Instrucciones:</strong>
+            <ul>
+                <li>Ingresa un número complejo en cualquiera de las tres formas</li>
+                <li>Las otras formas se calcularán automáticamente</li>
+                <li>Los ángulos se expresan en radianes y en múltiplos de pi cuando es posible</li>
+                <li>Para ángulos puedes usar: pi, pi/2, pi/4, pi/3, pi/6, 2*pi, etc.</li>
+                <li>Para raíces cuadradas puedes usar: sqrt(2), sqrt(3), sqrt(5), etc.</li>
+                <li>Usa números decimales (ejemplo: 1.5, 2.7, 0.5)</li>
+            </ul>
+        </div>
+
+        <div class="form-section">
+            <h2>Forma Cartesiana: a + bi</h2>
+            <div class="input-group">
+                <label>z =</label>
+                <input type="text" id="real" placeholder="a (ej: sqrt(2))">
+                <span class="operator">+</span>
+                <input type="text" id="imag" placeholder="b (ej: sqrt(3))">
+                <span class="operator">i</span>
+            </div>
+            <div class="result" id="cartesian-result">Ingresa los valores arriba</div>
+        </div>
+
+        <div class="form-section">
+            <h2>Forma Polar: r(cos θ + i sin θ)</h2>
+            <div class="input-group">
+                <label>z =</label>
+                <input type="text" id="modulus" placeholder="r (ej: sqrt(2))">
+                <span class="operator">(cos</span>
+                <input type="text" id="angle" placeholder="θ (ej: pi/2)">
+                <span class="operator">+ i sin</span>
+                <input type="text" id="angle2" placeholder="θ" readonly style="background: #f0f0f0;">
+                <span class="operator">)</span>
+            </div>
+            <div class="result" id="polar-result">Ingresa los valores arriba</div>
+        </div>
+
+        <div class="form-section">
+            <h2>Forma Exponencial: re^(iθ)</h2>
+            <div class="input-group">
+                <label>z =</label>
+                <input type="text" id="exp-modulus" placeholder="r (ej: sqrt(5))">
+                <span class="operator">e^(i*</span>
+                <input type="text" id="exp-angle" placeholder="θ (ej: pi/4)">
+                <span class="operator">)</span>
+            </div>
+            <div class="result" id="exponential-result">Ingresa los valores arriba</div>
+        </div>
+
+        <button class="clear-btn" onclick="clearAll()">Limpiar Todo</button>
+    </div>
+
+    <script>
+        /* ==================== VARIABLES GLOBALES ===================== */
+        let isUpdating = false; // Previene bucles infinitos durante actualizaciones
+
+        /* ==================== FUNCIONES DE PARSEO ==================== */
+        /**
+        * Convierte una cadena de texto a número, soportando expresiones matemáticas
+        */
+        function parseNumber(input) {
+            // Manejar casos vacíos o nulos
+            if (!input && input !== 0) return 0;
+            const inputStr = input.toString().trim();
+            if (!inputStr) return 0;
+
+            // Preparar expresión reemplazando funciones matemáticas
+            let expression = inputStr
+                .replace(/sqrt\s*\(/gi, 'Math.sqrt(') // sqrt(2) → Math.sqrt(2)
+                .replace(/pi\b/gi, 'Math.PI'); // pi → Math.PI
+
+            try {
+                // Evaluar expresión de forma segura
+                const result = Function('"use strict"; return (' + expression + ')')();
+                // Verificar que el resultado sea válido
+                if (isNaN(result) || !isFinite(result)) {
+                    return 0;
+                }
+                return result;
+            } catch (error) {
+                // En caso de error, retornar 0
+                return 0;
+            }
+        }
+
+        /**
+        * Convierte una cadena de texto a ángulo en radianes
+        */
+        function parseAngle(input) {
+            return parseNumber(input); // Usa la misma lógica que parseNumber
+        }
+
+        /* ==================== FUNCIONES DE FORMATO =================== */
+        /**
+        * Convierte un ángulo en radianes a su representación en múltiplos de pi
+        */
+        function angleToPI(angle) {
+            if (Math.abs(angle) < 1e-8) return "0";
+
+            // Múltiplos comunes de pi
+            const piMultiples = [
+                { value: Math.PI, text: "pi" },
+                { value: Math.PI / 2, text: "pi/2" },
+                { value: Math.PI / 3, text: "pi/3" },
+                { value: Math.PI / 4, text: "pi/4" },
+                { value: Math.PI / 6, text: "pi/6" },
+                { value: 2 * Math.PI, text: "2*pi" },
+                { value: 3 * Math.PI / 2, text: "3*pi/2" },
+                { value: 2 * Math.PI / 3, text: "2*pi/3" },
+                { value: 3 * Math.PI / 4, text: "3*pi/4" },
+                { value: 5 * Math.PI / 6, text: "5*pi/6" },
+                { value: 5 * Math.PI / 4, text: "5*pi/4" },
+                { value: 4 * Math.PI / 3, text: "4*pi/3" },
+                { value: 5 * Math.PI / 3, text: "5*pi/3" },
+                { value: 7 * Math.PI / 4, text: "7*pi/4" },
+                // Valores negativos
+                { value: -Math.PI, text: "-pi" },
+                { value: -Math.PI / 2, text: "-pi/2" },
+                { value: -Math.PI / 3, text: "-pi/3" },
+                { value: -Math.PI / 4, text: "-pi/4" },
+                { value: -Math.PI / 6, text: "-pi/6" }
+            ];
+
+            // Buscar coincidencia exacta
+            for (let pm of piMultiples) {
+                if (Math.abs(angle - pm.value) < 1e-8) {
+                    return pm.text;
+                }
+            }
+
+            // Intentar expresar como fracción de pi
+            const ratio = angle / Math.PI;
+
+            // Múltiplo entero de pi
+            if (Math.abs(ratio - Math.round(ratio)) < 1e-8) {
+                const intRatio = Math.round(ratio);
+                if (intRatio === 1) return "pi";
+                if (intRatio === -1) return "-pi";
+                if (intRatio === 0) return "0";
+                return intRatio + "*pi";
+            }
+
+            // Fracciones simples de pi
+            const denominators = [2, 3, 4, 6, 8, 12];
+            for (let den of denominators) {
+                const num = ratio * den;
+                if (Math.abs(num - Math.round(num)) < 1e-8) {
+                    const intNum = Math.round(num);
+                    if (intNum === 0) return "0";
+                    if (den === 1) {
+                        return intNum + "*pi";
+                    }
+                    if (intNum === 1) return "pi/" + den;
+                    if (intNum === -1) return "-pi/" + den;
+                    return intNum + "*pi/" + den;
+                }
+            }
+
+            // Si no se puede expresar como múltiplo de pi, usar decimal
+            return angle.toFixed(6);
+        }
+
+        /**
+        * Formatea un número mostrando fracciones y raíces cuando sea posible
+        */
+        function formatNumber(num) {
+            if (Math.abs(num) < 1e-10) return "0";}

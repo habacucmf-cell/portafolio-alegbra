@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Productos Notables</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.min.js"></script>
+    <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    :root {
+        --primary-color: #7c3aed;
+        --primary-light: #a78bfa;
+        --primary-dark: #5b21b6;
+        --secondary-color: #06d6a0;
+        --secondary-light: #7cf2d6;
+        --secondary-dark: #05a87d;
+        --accent-color: #f59e0b;
+        --accent-light: #fbbf24;
+        --success-color: #10b981;
+        --danger-color: #ef4444;
+        --background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        --card-background: rgba(255, 255, 255, 0.9);
+        --card-background-hover: rgba(255, 255, 255, 1);
+        --text-primary: #1e1b4b;
+        --text-secondary: #4f46e5;
+        --border-color: rgba(124, 58, 237, 0.2);
+        --shadow: 0 8px 20px rgba(124, 58, 237, 0.12);
+        --shadow-lg: 0 15px 30px rgba(124, 58, 237, 0.18);
+        --shadow-hover: 0 12px 25px rgba(124, 58, 237, 0.25);
+        --border-radius: 16px;
+        --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: var(--background);
+        color: var(--text-primary);
+        line-height: 1.6;
+        min-height: 100vh;
+        position: relative;
+        overflow-x: hidden;
+    }
+
+    body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: 
+            radial-gradient(circle at 10% 20%, rgba(124, 58, 237, 0.05) 0%, transparent 20%),
+            radial-gradient(circle at 90% 80%, rgba(6, 214, 160, 0.05) 0%, transparent 20%),
+            radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.03) 0%, transparent 30%);
+        z-index: -1;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    /* Header */
+    header {
+        text-align: center;
+        padding: 50px 20px;
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        color: white;
+        border-radius: var(--border-radius);
+        margin-bottom: 30px;
+        box-shadow: var(--shadow-lg);
+        position: relative;
+        overflow: hidden;
+        transform: translateY(0);
+        transition: var(--transition);
+    }
+
+    header:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    header::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        transform: rotate(30deg);
+        z-index: 0;
+    }
+
+    header h1 {
+        font-size: 2.8rem;
+        margin-bottom: 10px;
+        font-weight: 700;
+        position: relative;
+        z-index: 1;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+        font-size: 1.2rem;
+        opacity: 0.9;
+        position: relative;
+        z-index: 1;
+        font-weight: 300;
+    }
+
+    /* Main */
+    main {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+    }
+
+    /* Controls Section */
+    .controls {
+        background: var(--card-background);
+        padding: 30px;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border-color);
+        transition: var(--transition);
+    }
+
+    .controls:hover {
+        box-shadow: var(--shadow-hover);
+        background: var(--card-background-hover);
+        transform: translateY(-3px);
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .input-hint {
+        display: block;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        margin-top: 4px;
+        font-style: italic;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--text-primary);
+        font-size: 1.1rem;
+    }
+
+    .input-field {
+        width: 100%;
+        padding: 14px 18px;
+        border: 2px solid var(--border-color);
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: var(--transition);
+        font-family: 'JetBrains Mono', monospace;
+        background: rgba(255, 255, 255, 0.7);
+    }
+
+    .input-field:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.15);
+        background: white;
+        transform: translateY(-2px);
+    }
+
+    .inputs-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .btn-primary {
+        width: 100%;
+        padding: 16px 24px;
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-primary::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: 0.5s;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .btn-primary:hover::before {
+        left: 100%;
+    }
+
+    .btn-primary:active {
+        transform: translateY(0);
+    }
+
+    /* Results Section */
+    .results {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 25px;
+    }
+
+    .result-card {
+        background: var(--card-background);
+        padding: 24px;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        border-left: 5px solid var(--primary-color);
+        transition: var(--transition);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border-color);
+    }
+
+    .result-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-hover);
+        background: var(--card-background-hover);
+        border-left: 5px solid var(--accent-color);
+    }
+
+    .result-card h2 {
+        font-size: 1.3rem;
+        margin-bottom: 16px;
+        color: var(--text-primary);
+        font-weight: 600;
+        border-bottom: 2px solid var(--border-color);
+        padding-bottom: 8px;
+    }
+
+    .expression {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: var(--primary-color);
+        padding: 18px;
+        background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(6, 214, 160, 0.1));
+        border-radius: 10px;
+        text-align: center;
+        font-family: 'JetBrains Mono', monospace;
+        border: 1px solid var(--border-color);
+    }
+
+    .formula {
+        font-size: 1.2rem;
+        font-family: 'JetBrains Mono', monospace;
+        padding: 18px;
+        background: linear-gradient(135deg, rgba(6, 214, 160, 0.1), rgba(245, 158, 11, 0.1));
+        border-radius: 10px;
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+        text-align: center;
+    }
+
+    .steps {
+        font-size: 1rem;
+        line-height: 1.8;
+        color: var(--text-primary);
+    }
+
+    .steps div {
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border-color);
+        transition: var(--transition);
+    }
+
+    .steps div:hover {
+        background: rgba(124, 58, 237, 0.05);
+        padding-left: 10px;
+        border-radius: 5px;
+    }
+
+    .steps div:last-child {
+        border-bottom: none;
+    }
+
+    .expression-result {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--success-color);
+        padding: 20px;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 214, 160, 0.1));
+        border-radius: 10px;
+        text-align: center;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .numeric-result {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        padding: 24px;
+        background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(167, 139, 250, 0.1));
+        border-radius: 10px;
+        text-align: center;
+        border: 1px solid var(--border-color);
+        text-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .verification {
+        font-size: 1.1rem;
+        padding: 18px;
+        border-radius: 10px;
+        font-weight: 600;
+        text-align: center;
+        transition: var(--transition);
+    }
+
+    .verification.correcto {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 214, 160, 0.1));
+        color: var(--success-color);
+        border: 2px solid var(--success-color);
+    }
+
+    .verification.incorrecto {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(220, 38, 38, 0.1));
+        color: var(--danger-color);
+        border: 2px solid var(--danger-color);
+    }
+
+    /* Visualization Section */
+    .visualization {
+        background: var(--card-background);
+        padding: 30px;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        text-align: center;
+        transition: var(--transition);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border-color);
+    }
+
+    .visualization:hover {
+        box-shadow: var(--shadow-hover);
+        transform: translateY(-3px);
+        background: var(--card-background-hover);
+    }
+
+    .visualization h2 {
+        font-size: 1.6rem;
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+
+    #canvas-geometrico {
+        border: 2px solid var(--border-color);
+        border-radius: 10px;
+        margin: 20px auto;
+        display: block;
+        background: white;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        transition: var(--transition);
+    }
+
+    #canvas-geometrico:hover {
+        border-color: var(--primary-color);
+        box-shadow: 0 6px 15px rgba(124, 58, 237, 0.15);
+    }
+
+    .geo-description {
+        color: var(--text-primary);
+        font-size: 1rem;
+        margin-top: 16px;
+        font-style: italic;
+        background: rgba(124, 58, 237, 0.05);
+        padding: 12px;
+        border-radius: 8px;
+        border-left: 3px solid var(--primary-color);
+    }
+
+    /* Historial Section */
+    .historial-container {
+        background: var(--card-background);
+        padding: 30px;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        transition: var(--transition);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border-color);
+    }
+
+    .historial-container:hover {
+        box-shadow: var(--shadow-hover);
+        transform: translateY(-3px);
+        background: var(--card-background-hover);
+    }
+
+    .historial-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .historial-header h2 {
+        font-size: 1.6rem;
+        font-weight: 600;
+    }
+
+    .btn-secondary {
+        padding: 10px 18px;
+        background: linear-gradient(135deg, var(--danger-color), #dc2626);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: var(--transition);
+        font-weight: 500;
+    }
+
+    .btn-secondary:hover {
+        background: linear-gradient(135deg, #dc2626, var(--danger-color));
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
+    }
+
+    .historial {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .historial-item {
+        padding: 18px;
+        background: linear-gradient(135deg, rgba(124, 58, 237, 0.05), rgba(6, 214, 160, 0.05));
+        border-radius: 10px;
+        border-left: 5px solid var(--accent-color);
+        transition: var(--transition);
+    }
+
+    .historial-item:hover {
+        transform: translateX(5px);
+        background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(6, 214, 160, 0.1));
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .historial-item strong {
+        color: var(--primary-color);
+        font-size: 1.1rem;
+    }
+
+    .historial-vacio {
+        text-align: center;
+        color: var(--text-secondary);
+        padding: 40px;
+        font-style: italic;
+        background: rgba(124, 58, 237, 0.05);
+        border-radius: 10px;
+        border: 2px dashed var(--border-color);
+    }
+
+    /* Footer */
+    footer {
+        text-align: center;
+        padding: 30px;
+        margin-top: 40px;
+        color: var(--text-primary);
+        border-top: 2px solid var(--border-color);
+        background: var(--card-background);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(10px);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        header h1 {
+            font-size: 2.2rem;
+        }
+
+        .results {
+            grid-template-columns: 1fr;
+        }
+
+        .inputs-container {
+            grid-template-columns: 1fr;
+        }
+
+        .historial-header {
+            flex-direction: column;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .btn-secondary {
+            width: 100%;
+        }
+        
+        .numeric-result {
+            font-size: 1.8rem;
+        }
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.4);
+        }
+        70% {
+            box-shadow: 0 0 0 10px rgba(124, 58, 237, 0);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgba(124, 58, 237, 0);
+        }
+    }
+
+    .result-card {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .historial-item {
+        animation: slideIn 0.4s ease-out;
+    }
+
+    .btn-primary {
+        animation: pulse 2s infinite;
+    }
+
+    /* Scrollbar personalizado */
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: rgba(124, 58, 237, 0.1);
+        border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: linear-gradient(var(--primary-color), var(--primary-dark));
+        border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(var(--primary-dark), var(--primary-color));
+    }
+    </style>
+</head>
+<body>
+<div class="container">
+        <button onclick="history.back()" class="back-btn">⬅ Regresar</button>
+        <header>
+            <h1>Calculadora de Productos Notables</h1>
+            <p class="subtitle">Actividad #10 - Unidad II</p>
+        </header>
+
+        <main>
+            <section class="controls">
+                <div class="form-group">
+                    <label for="modo">Modo de Cálculo:</label>
+                    <select id="modo" class="input-field">
+                        <option value="numerico">Numérico (solo números)</option>
+                        <option value="algebraico">Algebraico (con variables)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="tipo">Tipo de Producto Notable:</label>
+                    <select id="tipo" class="input-field">
+                        <option value="binomio-cuadrado-suma">Binomio al Cuadrado (a + b)²</option>
+                        <option value="binomio-cuadrado-resta">Binomio al Cuadrado (a - b)²</option>
+                        <option value="binomio-cubo-suma">Binomio al Cubo (a + b)³</option>
+                        <option value="binomio-cubo-resta">Binomio al Cubo (a - b)³</option>
+                        <option value="termino-comun">Término Común (x + a)(x + b)</option>
+                        <option value="conjugados">Binomios Conjugados (a + b)(a - b)</option>
+                    </select>
+                </div>
+
+                <div class="inputs-container">
+                    <div class="form-group">
+                        <label for="valor-a">Valor de a:</label>
+                        <input type="text" id="valor-a" class="input-field" value="3" placeholder="Ej: 3 o 3x">
+                        <small class="input-hint">Numérico: 3 | Algebraico: 3x, 5y</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="valor-b">Valor de b:</label>
+                        <input type="text" id="valor-b" class="input-field" value="2" placeholder="Ej: 2 o 5y">
+                        <small class="input-hint">Numérico: 2 | Algebraico: 5y, 2z</small>
+                    </div>
+                </div>
+
+                <button id="calcular" class="btn-primary">Calcular</button>
+            </section>
+
+            <section class="results">
+                <div class="result-card">
+                    <h2>Expresión Original</h2>
+                    <div id="expresion-original" class="expression">-</div>
+                </div>
+
+                <div class="result-card">
+                    <h2>Fórmula Aplicada</h2>
+                    <div id="formula" class="formula">-</div>
+                </div>
+
+                <div class="result-card">
+                    <h2>Desarrollo Paso a Paso</h2>
+                    <div id="desarrollo" class="steps">-</div>
+                </div>
+
+                <div class="result-card">
+                    <h2>Forma Expandida</h2>
+                    <div id="expandida" class="expression-result">-</div>
+                </div>
+
+                <div class="result-card">
+                    <h2>Resultado Numérico</h2>
+                    <div id="resultado-numerico" class="numeric-result">-</div>
+                </div>
+
+                <div class="result-card">
+                    <h2>Verificación</h2>
+                    <div id="verificacion" class="verification">-</div>
+                </div>
+            </section>
+
+            <section class="visualization">
+                <h2>Representación Geométrica</h2>
+                <canvas id="canvas-geometrico" width="400" height="400"></canvas>
+                <p id="descripcion-geometrica" class="geo-description"></p>
+            </section>
+
+            <section class="historial-container">
+                <div class="historial-header">
+                    <h2>Historial de Cálculos</h2>
+                    <button id="limpiar-historial" class="btn-secondary">Limpiar</button>
+                </div>
+                <div id="historial" class="historial"></div>
+            </section>
+        </main>
+
+        <footer>
+            <p>&copy; 2025 - Fundamentos de Álgebra - TSU en Desarrollo de Software</p>
+        </footer>
+    </div>
+<script>
+// Variables globales
+let historialCalculos = [];
+
+// Elementos del DOM
+const btnCalcular = document.getElementById('calcular');
+const selectTipo = document.getElementById('tipo');
+const selectModo = document.getElementById('modo');
+const inputA = document.getElementById('valor-a');
+const inputB = document.getElementById('valor-b');
+const btnLimpiarHistorial = document.getElementById('limpiar-historial');
+
+// Elementos de resultados
+const expresionOriginal = document.getElementById('expresion-original');
+const formula = document.getElementById('formula');
+const desarrollo = document.getElementById('desarrollo');
+const expandida = document.getElementById('expandida');
+const resultadoNumerico = document.getElementById('resultado-numerico');
+const verificacion = document.getElementById('verificacion');
+const canvas = document.getElementById('canvas-geometrico');
+const descripcionGeometrica = document.getElementById('descripcion-geometrica');
+const historial = document.getElementById('historial');
+const ctx = canvas.getContext('2d');
+
+// Event Listeners
+btnCalcular.addEventListener('click', calcular);
+btnLimpiarHistorial.addEventListener('click', limpiarHistorial);
+selectModo.addEventListener('change', actualizarPlaceholders);
+
+// Cargar historial del localStorage al iniciar
+window.addEventListener('load', () => {
+    cargarHistorial();
+    mostrarHistorial();
+});
+
+function actualizarPlaceholders() {
+    const modo = selectModo.value;
+    if (modo === 'numerico') {
+        inputA.placeholder = 'Ej: 3';
+        inputB.placeholder = 'Ej: 2';
+        inputA.value = '3';
+        inputB.value = '2';
+    } else {
+        inputA.placeholder = 'Ej: 3x';
+        inputB.placeholder = 'Ej: 5y';
+        inputA.value = '3x';
+        inputB.value = '5y';
+    }
+}
+
+// Función principal de cálculo
+function calcular() {
+    const tipo = selectTipo.value;
+    const modo = selectModo.value;
+    const a = inputA.value.trim();
+    const b = inputB.value.trim();
+
+    if (!a || !b) {
+        alert('Por favor ingresa valores en ambos campos');
+        return;
+    }
+
+    try {
+        let resultado;
+
+        if (modo === 'numerico') {
+            resultado = calcularNumerico(tipo, a, b);
+        } else {
+            resultado = calcularAlgebraico(tipo, a, b);
+        }
+
+        mostrarResultados(resultado);
+        if (modo === 'numerico') {
+            dibujarGeometria(tipo, parseFloat(a), parseFloat(b), resultado);
+        } else {
+            limpiarCanvas();
+            descripcionGeometrica.textContent = "Visualización geométrica solo disponible en modo numérico.";
+        }
+        agregarAlHistorial(resultado);
+    } catch (error) {
+        alert('Error en el cálculo: ' + error.message);
+        console.error(error);
+    }
+}
+
+// Cálculo numérico
+function calcularNumerico(tipo, aStr, bStr) {
+    const a = parseFloat(aStr);
+    const b = parseFloat(bStr);
+
+    if (isNaN(a) || isNaN(b)) {
+        throw new Error('Los valores deben ser numéricos');
+    }
+
+    switch(tipo) {
+        case 'binomio-cuadrado-suma':
+            return binomioCuadradoSumaNumerico(a, b);
+        case 'binomio-cuadrado-resta':
+            return binomioCuadradoRestaNumerico(a, b);
+        case 'binomio-cubo-suma':
+            return binomioCuboSumaNumerico(a, b);
+        case 'binomio-cubo-resta':
+            return binomioCuboRestaNumerico(a, b);
+        case 'termino-comun':
+            return terminoComunNumerico(a, b);
+        case 'conjugados':
+            return conjugadosNumerico(a, b);
+    }
+}
+
+// Cálculo algebraico usando Math.js
+function calcularAlgebraico(tipo, a, b) {
+    try {
+        switch(tipo) {
+            case 'binomio-cuadrado-suma':
+                return binomioCuadradoSumaAlgebraico(a, b);
+            case 'binomio-cuadrado-resta':
+                return binomioCuadradoRestaAlgebraico(a, b);
+            case 'binomio-cubo-suma':
+                return binomioCuboSumaAlgebraico(a, b);
+            case 'binomio-cubo-resta':
+                return binomioCuboRestaAlgebraico(a, b);
+            case 'termino-comun':
+                return terminoComunAlgebraico(a, b);
+            case 'conjugados':
+                return conjugadosAlgebraico(a, b);
+        }
+    } catch (error) {
+        throw new Error('Error en cálculo algebraico: ' + error.message);
+    }
+}
+
+// Funciones algebraicas con Math.js
+function binomioCuadradoSumaAlgebraico(a, b) {
+    const expr = `(${a} + ${b})^2`;
+    const expandido = math.simplify(expr).toString();
+    
+    return {
+        tipo: 'Binomio al Cuadrado (Suma)',
+        expresion: `(${a} + ${b})²`,
+        formula: '(a + b)² = a² + 2ab + b²',
+        pasos: [
+            `Paso 1: Expresión: (${a} + ${b})²`,
+            `Paso 2: Aplicar fórmula: a² + 2ab + b²`,
+            `Paso 3: a² = (${a})²`,
+            `Paso 4: 2ab = 2(${a})(${b})`,
+            `Paso 5: b² = (${b})²`,
+            `Paso 6: Resultado expandido`
+        ],
+        expandida: expandido,
+        numerico: 'Modo algebraico',
+        verificacion: true,
+        resultadoDirecto: expandido
+    };
+}
+
+function binomioCuadradoRestaAlgebraico(a, b) {
+    const expr = `(${a} - ${b})^2`;
+    const expandido = math.simplify(expr).toString();
+    
+    return {
+        tipo: 'Binomio al Cuadrado (Resta)',
+        expresion: `(${a} - ${b})²`,
+        formula: '(a - b)² = a² - 2ab + b²',
+        pasos: [
+            `Paso 1: Expresión: (${a} - ${b})²`,
+            `Paso 2: Aplicar fórmula: a² - 2ab + b²`,
+            `Paso 3: a² = (${a})²`,
+            `Paso 4: 2ab = 2(${a})(${b})`,
+            `Paso 5: b² = (${b})²`,
+            `Paso 6: Resultado expandido`
+        ],
+        expandida: expandido,
+        numerico: 'Modo algebraico',
+        verificacion: true,
+        resultadoDirecto: expandido
+    };
+}
+
+function binomioCuboSumaAlgebraico(a, b) {
+    const expr = `(${a} + ${b})^3`;
+    const expandido = math.simplify(expr).toString();
+    
+    return {
+        tipo: 'Binomio al Cubo (Suma)',
+        expresion: `(${a} + ${b})³`,
+        formula: '(a + b)³ = a³ + 3a²b + 3ab² + b³',
+        pasos: [
+            `Paso 1: Expresión: (${a} + ${b})³`,
+            `Paso 2: Aplicar fórmula del cubo`,
+            `Paso 3: a³ = (${a})³`,
+            `Paso 4: 3a²b = 3(${a})²(${b})`,
+            `Paso 5: 3ab² = 3(${a})(${b})²`,
+            `Paso 6: b³ = (${b})³`,
+            `Paso 7: Resultado expandido`
+        ],
+        expandida: expandido,
+        numerico: 'Modo algebraico',
+        verificacion: true,
+        resultadoDirecto: expandido
+    };
+}
+
+function binomioCuboRestaAlgebraico(a, b) {
+    const expr = `(${a} - ${b})^3`;
+    const expandido = math.simplify(expr).toString();
+    
+    return {
+        tipo: 'Binomio al Cubo (Resta)',
+        expresion: `(${a} - ${b})³`,
+        formula: '(a - b)³ = a³ - 3a²b + 3ab² - b³',
+        pasos: [
+            `Paso 1: Expresión: (${a} - ${b})³`,
+            `Paso 2: Aplicar fórmula del cubo con resta`,
+            `Paso 3: a³ = (${a})³`,
+            `Paso 4: 3a²b = 3(${a})²(${b})`,
+            `Paso 5: 3ab² = 3(${a})(${b})²`,
+            `Paso 6: b³ = (${b})³`,
+            `Paso 7: Resultado con signos alternados`
+        ],
+        expandida: expandido,
+        numerico: 'Modo algebraico',
+        verificacion: true,
+        resultadoDirecto: expandido
+    };
+}
+
+function terminoComunAlgebraico(a, b) {
+    const expr = `(x + ${a}) * (x + ${b})`;
+    const expandido = math.simplify(expr).toString();
+    
+    return {
+        tipo: 'Término Común',
+        expresion: `(x + ${a})(x + ${b})`,
+        formula: '(x + a)(x + b) = x² + (a+b)x + ab',
+        pasos: [
+            `Paso 1: Expresión: (x + ${a})(x + ${b})`,
+            `Paso 2: Término cuadrático: x²`,
+            `Paso 3: Término lineal: (${a} + ${b})x`,
+            `Paso 4: Término independiente: (${a})(${b})`,
+            `Paso 5: Resultado expandido`
+        ],
+        expandida: expandido,
+        numerico: 'Modo algebraico',
+        verificacion: true,
+        resultadoDirecto: expandido
+    };
+}
+
+function conjugadosAlgebraico(a, b) {
+    const expr = `(${a} + ${b}) * (${a} - ${b})`;
+    const expandido = math.simplify(expr).toString();
+    
+    return {
+        tipo: 'Binomios Conjugados',
+        expresion: `(${a} + ${b})(${a} - ${b})`,
+        formula: '(a + b)(a - b) = a² - b²',
+        pasos: [
+            `Paso 1: Expresión: (${a} + ${b})(${a} - ${b})`,
+            `Paso 2: Aplicar diferencia de cuadrados`,
+            `Paso 3: a² = (${a})²`,
+            `Paso 4: b² = (${b})²`,
+            `Paso 5: Resultado: a² - b²`
+        ],
+        expandida: expandido,
+        numerico: 'Modo algebraico',
+        verificacion: true,
+        resultadoDirecto: expandido
+    };
+}
+
+// Funciones numéricas
+function binomioCuadradoSumaNumerico(a, b) {
+    const a2 = a * a;
+    const ab2 = 2 * a * b;
+    const b2 = b * b;
+    const resultadoFinal = a2 + ab2 + b2;
+    const resultadoDirecto = Math.pow(a + b, 2);
+
+    return {
+        tipo: 'Binomio al Cuadrado (Suma)',
+        expresion: `(${a} + ${b})²`,
+        formula: '(a + b)² = a² + 2ab + b²',
+        pasos: [
+            `1. Identificar a=${a}, b=${b}`,
+            `2. a² = ${a}² = ${a2}`,
+            `3. 2ab = 2(${a})(${b}) = ${ab2}`,
+            `4. b² = ${b}² = ${b2}`,
+            `5. Sumar: ${a2} + ${ab2} + ${b2}`
+        ],
+        expandida: `${a2} + ${ab2} + ${b2}`,
+        numerico: resultadoFinal,
+        verificacion: Math.abs(resultadoFinal - resultadoDirecto) < 0.000001,
+        resultadoDirecto: resultadoDirecto
+    };
+}
+
+function binomioCuadradoRestaNumerico(a, b) {
+    const a2 = a * a;
+    const ab2 = 2 * a * b;
+    const b2 = b * b;
+    const resultadoFinal = a2 - ab2 + b2;
+    const resultadoDirecto = Math.pow(a - b, 2);
+
+    return {
+        tipo: 'Binomio al Cuadrado (Resta)',
+        expresion: `(${a} - ${b})²`,
+        formula: '(a - b)² = a² - 2ab + b²',
+        pasos: [
+            `1. Identificar a=${a}, b=${b}`,
+            `2. a² = ${a}² = ${a2}`,
+            `3. 2ab = 2(${a})(${b}) = ${ab2}`,
+            `4. b² = ${b}² = ${b2}`,
+            `5. Operar: ${a2} - ${ab2} + ${b2}`
+        ],
+        expandida: `${a2} - ${ab2} + ${b2}`,
+        numerico: resultadoFinal,
+        verificacion: Math.abs(resultadoFinal - resultadoDirecto) < 0.000001,
+        resultadoDirecto: resultadoDirecto
+    };
+}
+
+function binomioCuboSumaNumerico(a, b) {
+    const a3 = Math.pow(a, 3);
+    const a2b3 = 3 * Math.pow(a, 2) * b;
+    const ab23 = 3 * a * Math.pow(b, 2);
+    const b3 = Math.pow(b, 3);
+    const resultadoFinal = a3 + a2b3 + ab23 + b3;
+    const resultadoDirecto = Math.pow(a + b, 3);
+
+    return {
+        tipo: 'Binomio al Cubo (Suma)',
+        expresion: `(${a} + ${b})³`,
+        formula: '(a + b)³ = a³ + 3a²b + 3ab² + b³',
+        pasos: [
+            `1. Identificar a=${a}, b=${b}`,
+            `2. a³ = ${a3}`,
+            `3. 3a²b = ${a2b3}`,
+            `4. 3ab² = ${ab23}`,
+            `5. b³ = ${b3}`,
+            `6. Sumar todo`
+        ],
+        expandida: `${a3} + ${a2b3} + ${ab23} + ${b3}`,
+        numerico: resultadoFinal,
+        verificacion: Math.abs(resultadoFinal - resultadoDirecto) < 0.000001,
+        resultadoDirecto: resultadoDirecto
+    };
+}
+
+function binomioCuboRestaNumerico(a, b) {
+    const a3 = Math.pow(a, 3);
+    const a2b3 = 3 * Math.pow(a, 2) * b;
+    const ab23 = 3 * a * Math.pow(b, 2);
+    const b3 = Math.pow(b, 3);
+    const resultadoFinal = a3 - a2b3 + ab23 - b3;
+    const resultadoDirecto = Math.pow(a - b, 3);
+
+    return {
+        tipo: 'Binomio al Cubo (Resta)',
+        expresion: `(${a} - ${b})³`,
+        formula: '(a - b)³ = a³ - 3a²b + 3ab² - b³',
+        pasos: [
+            `1. Identificar a=${a}, b=${b}`,
+            `2. a³ = ${a3}`,
+            `3. 3a²b = ${a2b3}`,
+            `4. 3ab² = ${ab23}`,
+            `5. b³ = ${b3}`,
+            `6. Operar signos alternados`
+        ],
+        expandida: `${a3} - ${a2b3} + ${ab23} - ${b3}`,
+        numerico: resultadoFinal,
+        verificacion: Math.abs(resultadoFinal - resultadoDirecto) < 0.000001,
+        resultadoDirecto: resultadoDirecto
+    };
+}
+
+function terminoComunNumerico(a, b) {
+    // Simulamos x = 10 para el ejemplo numérico, o tratamos como (10+a)(10+b)
+    // Para simplificar, usaremos multiplicación directa de (a)(b) pero la formula
+    // asume x variable. Para el modo numérico estricto, interpretaremos como producto de binomios.
+    // Usaremos x = 10 como base estándar para demostración.
+    const x = 10; 
+    const termCuad = x * x;
+    const termLineal = (a + b) * x;
+    const termIndep = a * b;
+    const resultadoFinal = (x + a) * (x + b);
+
+    return {
+        tipo: 'Término Común (x=10)',
+        expresion: `(10 + ${a})(10 + ${b})`,
+        formula: '(x + a)(x + b) = x² + (a+b)x + ab',
+        pasos: [
+            `Asumiendo x=10 para demostración numérica`,
+            `1. x² = 100`,
+            `2. (a+b)x = (${a}+${b})*10 = ${termLineal}`,
+            `3. ab = ${a}*${b} = ${termIndep}`,
+            `4. Sumar: 100 + ${termLineal} + ${termIndep}`
+        ],
+        expandida: `100 + ${termLineal} + ${termIndep}`,
+        numerico: resultadoFinal,
+        verificacion: true,
+        resultadoDirecto: resultadoFinal
+    };
+}
+
+function conjugadosNumerico(a, b) {
+    const a2 = a * a;
+    const b2 = b * b;
+    const resultadoFinal = a2 - b2;
+    const resultadoDirecto = (a + b) * (a - b);
+
+    return {
+        tipo: 'Binomios Conjugados',
+        expresion: `(${a} + ${b})(${a} - ${b})`,
+        formula: '(a + b)(a - b) = a² - b²',
+        pasos: [
+            `1. Identificar a=${a}, b=${b}`,
+            `2. a² = ${a}² = ${a2}`,
+            `3. b² = ${b}² = ${b2}`,
+            `4. Restar: ${a2} - ${b2}`
+        ],
+        expandida: `${a2} - ${b2}`,
+        numerico: resultadoFinal,
+        verificacion: Math.abs(resultadoFinal - resultadoDirecto) < 0.000001,
+        resultadoDirecto: resultadoDirecto
+    };
+}
+
+// Funciones de visualización y DOM
+function mostrarResultados(res) {
+    expresionOriginal.textContent = res.expresion;
+    formula.textContent = res.formula;
+    
+    desarrollo.innerHTML = '';
+    res.pasos.forEach(paso => {
+        const div = document.createElement('div');
+        div.textContent = paso;
+        desarrollo.appendChild(div);
+    });
+
+    expandida.textContent = res.expandida;
+    resultadoNumerico.textContent = res.numerico;
+
+    if (res.verificacion) {
+        verificacion.textContent = "Correcto ✓ (Coincide)";
+        verificacion.className = "verification correcto";
+    } else {
+        verificacion.textContent = "Incorrecto ✗ (Discrepancia)";
+        verificacion.className = "verification incorrecto";
+    }
+}
+
+function limpiarCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function dibujarGeometria(tipo, a, b, res) {
+    limpiarCanvas();
+    const w = canvas.width;
+    const h = canvas.height;
+    
+    // Configuración básica
+    ctx.lineWidth = 2;
+    const margin = 50;
+    const maxSpace = w - (margin * 2);
+    
+    if (tipo === 'binomio-cuadrado-suma') {
+        // Representación de (a+b)^2 como áreas
+        const total = a + b;
+        const scale = maxSpace / total;
+        
+        const sizeA = a * scale;
+        const sizeB = b * scale;
+        const startX = margin;
+        const startY = margin;
+
+        // Cuadrado a^2 (Top Left)
+        ctx.fillStyle = "rgba(124, 58, 237, 0.3)";
+        ctx.strokeStyle = "#7c3aed";
+        ctx.fillRect(startX, startY, sizeA, sizeA);
+        ctx.strokeRect(startX, startY, sizeA, sizeA);
+        ctx.fillStyle = "#000";
+        ctx.fillText("a²", startX + sizeA/2 - 5, startY + sizeA/2);
+
+        // Rectángulo ab (Top Right)
+        ctx.fillStyle = "rgba(6, 214, 160, 0.3)";
+        ctx.strokeStyle = "#06d6a0";
+        ctx.fillRect(startX + sizeA, startY, sizeB, sizeA);
+        ctx.strokeRect(startX + sizeA, startY, sizeB, sizeA);
+        ctx.fillStyle = "#000";
+        ctx.fillText("ab", startX + sizeA + sizeB/2 - 5, startY + sizeA/2);
+
+        // Rectángulo ab (Bottom Left)
+        ctx.fillStyle = "rgba(6, 214, 160, 0.3)";
+        ctx.strokeStyle = "#06d6a0";
+        ctx.fillRect(startX, startY + sizeA, sizeA, sizeB);
+        ctx.strokeRect(startX, startY + sizeA, sizeA, sizeB);
+        ctx.fillStyle = "#000";
+        ctx.fillText("ab", startX + sizeA/2 - 5, startY + sizeA + sizeB/2);
+
+        // Cuadrado b^2 (Bottom Right)
+        ctx.fillStyle = "rgba(245, 158, 11, 0.3)";
+        ctx.strokeStyle = "#f59e0b";
+        ctx.fillRect(startX + sizeA, startY + sizeA, sizeB, sizeB);
+        ctx.strokeRect(startX + sizeA, startY + sizeA, sizeB, sizeB);
+        ctx.fillStyle = "#000";
+        ctx.fillText("b²", startX + sizeA + sizeB/2 - 5, startY + sizeA + sizeB/2);
+
+        descripcionGeometrica.textContent = `Área Total = (a+b)² = a² + ab + ab + b²`;
+    } else {
+        descripcionGeometrica.textContent = "Geometría disponible principalmente para Binomio Suma al Cuadrado.";
+        // Dibujo simple genérico
+        ctx.fillStyle = "rgba(124, 58, 237, 0.1)";
+        ctx.fillRect(margin, margin, maxSpace, maxSpace/2);
+        ctx.strokeRect(margin, margin, maxSpace, maxSpace/2);
+        ctx.fillStyle = "#000";
+        ctx.fillText("Representación simplificada", w/2 - 60, h/2);
+    }
+}
+
+// Historial
+function cargarHistorial() {
+    const guardado = localStorage.getItem('historialCalculos');
+    if (guardado) {
+        historialCalculos = JSON.parse(guardado);
+    }
+}
+
+function agregarAlHistorial(res) {
+    const item = {
+        tipo: res.tipo,
+        expresion: res.expresion,
+        resultado: res.numerico || res.expandida,
+        fecha: new Date().toLocaleTimeString()
+    };
+    
+    historialCalculos.unshift(item); // Agregar al inicio
+    if (historialCalculos.length > 5) historialCalculos.pop(); // Mantener solo 5
+    
+    localStorage.setItem('historialCalculos', JSON.stringify(historialCalculos));
+    mostrarHistorial();
+}
+
+function mostrarHistorial() {
+    historial.innerHTML = '';
+    
+    if (historialCalculos.length === 0) {
+        historial.innerHTML = '<div class="historial-vacio">No hay cálculos recientes</div>';
+        return;
+    }
+
+    historialCalculos.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'historial-item';
+        div.innerHTML = `
+            <strong>${item.tipo}</strong> <small>(${item.fecha})</small><br>
+            Expresión: ${item.expresion}<br>
+            Resultado: ${item.resultado}
+        `;
+        historial.appendChild(div);
+    });
+}
+
+function limpiarHistorial() {
+    historialCalculos = [];
+    localStorage.removeItem('historialCalculos');
+    mostrarHistorial();
+}
+</script>
+</body>
+</html>

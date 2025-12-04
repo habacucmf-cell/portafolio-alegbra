@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Operaciones Algebraicas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Fira+Code:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* 🎨 PERSONALIZACIÓN DE ESTILO: Tech Noir Theme 🌃 */
+
+/* Reset y configuración base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    /* Tipografía: Roboto para el cuerpo, limpia y moderna */
+    font-family: 'Courier New', Courier, monospace;
+    /* Fondo: Degradado oscuro con un toque de textura */
+    background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+    color: #e0e0e0; /* Gris claro para el texto principal */
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    /* Animación de fondo sutil para dar vida */
+    animation: fadeIn 1s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Contenedor principal */
+.container {
+    width: 100%;
+    max-width: 700px; /* Aumentado ligeramente para más impacto */
+    padding: 2.5rem;
+    background-color: #1a1a1a; /* Fondo principal de la calculadora */
+    border-radius: 20px;
+    /* Sombra profunda y con color para el efecto neón */
+    box-shadow: 0 0 25px rgba(0, 150, 255, 0.4), 0 0 50px rgba(0, 150, 255, 0.1);
+    border: 1px solid #0056b3; /* Borde sutil azul */
+    transition: all 0.5s ease;
+}
+
+/* Título */
+h1 {
+    text-align: center;
+    font-size: 3rem;
+    font-weight: 700;
+    color: #00bfff; /* Azul eléctrico para el título */
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 3.5rem;
+    text-shadow: 0 0 10px rgba(0, 191, 255, 0.8); /* Efecto neón en el texto */
+}
+
+/* Sección de inputs */
+.input-section {
+    margin-bottom: 2.5rem;
+}
+
+.field-group {
+    margin-bottom: 2rem;
+}
+
+label {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: 400;
+    color: #00bfff; /* Azul eléctrico para las etiquetas */
+    margin-bottom: 0.75rem;
+    letter-spacing: 0.5px;
+}
+
+/* Campos de texto (Textarea) */
+textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 1.25rem;
+    background-color: #222222; /* Fondo de campo más oscuro */
+    border: 2px solid #0056b3; /* Borde azul medio */
+    border-radius: 10px;
+    color: #ffffff; /* Texto blanco puro para el código/expresiones */
+    font-size: 1rem;
+    /* Tipografía monoespaciada para el código/ecuaciones */
+    font-family: 'Fira Code', monospace;
+    resize: vertical;
+    transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: #00bfff; /* Borde azul brillante al enfocar */
+    box-shadow: 0 0 10px rgba(0, 191, 255, 0.6); /* Sombra neón al enfocar */
+    background-color: #2a2a2a; /* Ligeramente más claro al enfocar */
+}
+
+textarea::placeholder {
+    color: #888888;
+    font-family: 'Roboto', sans-serif;
+}
+
+/* Botón de calcular */
+.calculate-button {
+    width: 100%;
+    padding: 1.2rem;
+    background-color: #00bfff; /* Fondo azul eléctrico */
+    color: #1a1a1a; /* Texto oscuro para contraste */
+    border: none;
+    border-radius: 10px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    /* Animación y transición al pasar el mouse */
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    box-shadow: 0 4px 15px rgba(0, 191, 255, 0.4);
+}
+
+.calculate-button:hover {
+    background-color: #00e5ff; /* Color aún más brillante */
+    color: #000000;
+    transform: scale(1.02); /* Escala ligeramente */
+    box-shadow: 0 6px 20px rgba(0, 191, 255, 0.8); /* Sombra más intensa */
+}
+
+.calculate-button:active {
+    transform: scale(0.98); /* Presionar */
+    background-color: #0056b3;
+}
+
+/* Sección de resultados */
+.result-section {
+    margin-top: 3rem;
+}
+
+.info-card {
+    background-color: #2d2d2d; /* Gris más oscuro para la tarjeta */
+    border: 2px solid #00bfff; /* Borde azul eléctrico */
+    border-radius: 15px;
+    padding: 2rem;
+    /* Sombra sutil pero elegante */
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.6);
+    transition: all 0.5s ease;
+}
+
+.info-card:hover {
+    box-shadow: 0 10px 20px rgba(0, 191, 255, 0.2);
+}
+
+.info-card h3 {
+    color: #00e5ff; /* Azul brillante para el subtítulo */
+    font-size: 1.5rem;
+    margin-bottom: 1.2rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(0, 191, 255, 0.5);
+    padding-bottom: 0.5rem;
+}
+
+.result-content {
+    /* Tipografía: Monoespaciada para los resultados */
+    font-family: 'Fira Code', monospace; 
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: #e0e0e0; 
+    background-color: #111111; /* Fondo muy oscuro para resaltar el texto */
+    padding: 1.5rem;
+    border-radius: 8px;
+    /* Indicador lateral con color */
+    border-left: 5px solid #00bfff; 
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    white-space: pre-wrap; /* Mantiene saltos de línea y formato */
+    overflow-x: auto;
+}
+
+/* Clases para estados del resultado (Se deben agregar en el JS para que funcionen) */
+.result-error {
+    color: #ff4d4d; /* Rojo para error */
+    border-left-color: #ff4d4d !important;
+}
+
+.result-warning {
+    color: #ffe066; /* Amarillo para advertencia */
+    border-left-color: #ffe066 !important;
+}
+
+/* Media queries para responsive */
+@media (max-width: 768px) {
+    .container {
+        padding: 1.5rem;
+        border-radius: 15px;
+    }
+    
+    h1 {
+        font-size: 2.2rem;
+        margin-bottom: 2rem;
+    }
+    
+    textarea {
+        min-height: 100px;
+        font-size: 0.9rem;
+    }
+
+    .calculate-button {
+        font-size: 1.1rem;
+    }
+    
+    .result-content {
+        font-size: 1rem;
+    }
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <button onclick="history.back()" class="back-btn">⬅ Regresar</button>
+    <h1>Calculadora de Variables</h1>
+
+    <div class="input-section">
+        <div class="field-group">
+            <label for="variables">Variables:</label>
+            <textarea id="variables" placeholder="Ejemplo: feature_cost, w1 = 1, w2 = 2, w3 = 3"></textarea>
+        </div>
+
+        <div class="field-group">
+            <label for="equations">Ecuaciones:</label>
+            <textarea id="equations" placeholder="Ejemplo: feature_cost = w1 * w2 + w3"></textarea>
+        </div>
+
+        <button id="calculate-btn" class="calculate-button">Calcular</button>
+    </div>
+
+    <div class="result-section">
+        <div class="info-card">
+            <h3>Resultado:</h3>
+            <div id="result" class="result-content">
+                Ingresa las variables y ecuaciones para ver el resultado
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+// NOTA: El código JavaScript de la calculadora NO SE HA MODIFICADO,
+// solo se han agregado las clases CSS 'result-error' y 'result-warning'
+// a la función 'showResult' para que el texto de error/warning tenga
+// el color definido en el CSS personalizado.
+
+// Clase principal de la calculadora
+class Calculator {
+    constructor() {
+        this.variablesInput = document.getElementById('variables');
+        this.equationsInput = document.getElementById('equations');
+        this.calculateButton = document.getElementById('calculate-btn');
+        this.resultDiv = document.getElementById('result');
+        
+        this.init();
+    }
+    
+    // Inicializar eventos
+    init() {
+        this.calculateButton.addEventListener('click', () => this.calculate());
+        
+        // También permitir calcular con Ctrl+Enter en los campos
+        this.variablesInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                e.preventDefault(); // Prevenir salto de línea en el textarea
+                this.calculate();
+            }
+        });
+        
+        this.equationsInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                e.preventDefault(); // Prevenir salto de línea en el textarea
+                this.calculate();
+            }
+        });
+    }
+    
+    // Parsear las variables del campo de texto
+    parseVariables(variablesText) {
+        const variables = {};
+        const lines = variablesText.split('\n').filter(line => line.trim());
+        
+        for (const line of lines) {
+            const trimmedLine = line.trim();
+            if (!trimmedLine) continue;
+            
+            // Separar por comas para manejar múltiples declaraciones en una línea
+            const parts = trimmedLine.split(',');
+            
+            for (const part of parts) {
+                const trimmedPart = part.trim();
+                if (!trimmedPart) continue;
+                
+                // Buscar asignaciones como "w1 = 1" o "variable = valor"
+                const assignmentMatch = trimmedPart.match(/^(\w+)\s*=\s*(.+)$/);
+                if (assignmentMatch) {
+                    const [, varName, value] = assignmentMatch;
+                    try {
+                        // Intentar evaluar el valor (puede ser numérico o una expresión)
+                        variables[varName.trim()] = this.evaluateExpression(value.trim(), variables);
+                    } catch (error) {
+                        throw new Error(`Error al evaluar la variable "${varName}": ${error.message}`);
+                    }
+                } else {
+                    // Si no hay asignación, asumir que es solo el nombre de la variable
+                    const varName = trimmedPart.trim();
+                    if (varName && !variables.hasOwnProperty(varName)) {
+                        variables[varName] = 0; // Valor por defecto
+                    }
+                }
+            }
+        }
+        
+        return variables;
+    }
+    
+    // Evaluar expresiones matemáticas
+    evaluateExpression(expression, variables) {
+        // Primero validar que la expresión original solo contenga caracteres seguros
+        // Permitimos: letras, números, operadores (+, -, *, /, ^), paréntesis, puntos, espacios
+        if (!/^[a-zA-Z0-9+\-*/().\s^]+$/.test(expression)) {
+            throw new Error(`Expresión contiene caracteres no válidos: ${expression}`);
+        }
+        
+        // Convertir ^ a ** para potencias (JavaScript usa ** en lugar de ^)
+        let processedExpression = expression.replace(/\^/g, '**');
+        
+        // Reemplazar variables conocidas en la expresión
+        for (const [varName, value] of Object.entries(variables)) {
+            // Usar un límite de palabra (\b) para evitar reemplazar 'a' en 'variable'
+            const regex = new RegExp(`\\b${varName}\\b`, 'g'); 
+            processedExpression = processedExpression.replace(regex, `(${value})`); // Paréntesis para seguridad
+        }
+        
+        // Verificar que no queden variables sin resolver (letras)
+        if (/[a-zA-Z]/.test(processedExpression)) {
+            const undefinedVars = processedExpression.match(/[a-zA-Z]+/g).filter((v, i, a) => a.indexOf(v) === i);
+            throw new Error(`Variables sin definir: ${undefinedVars.join(', ')}`);
+        }
+        
+        try {
+            // Usar Function constructor para evaluar de forma aislada y segura
+            return Function(`"use strict"; return (${processedExpression})`)();
+        } catch (error) {
+            throw new Error(`Error al evaluar la expresión: ${processedExpression}`);
+        }
+    }
+    
+    // Función principal de cálculo
+    calculate() {
+        try {
+            const variablesText = this.variablesInput.value.trim();
+            const equationsText = this.equationsInput.value.trim();
+            
+            if (!variablesText && !equationsText) {
+                this.showResult('Por favor ingresa las variables y ecuaciones', 'error');
+                return;
+            }
+            
+            // Parsear variables
+            const variables = this.parseVariables(variablesText);
+            
+            // Procesar ecuaciones
+            const equations = equationsText.split('\n').filter(line => line.trim());
+            const results = [];
+            
+            for (const equation of equations) {
+                const trimmedEquation = equation.trim();
+                if (!trimmedEquation) continue;
+                
+                // Buscar ecuaciones como "result = expression"
+                const equationMatch = trimmedEquation.match(/^(\w+)\s*=\s*(.+)$/);
+                if (equationMatch) {
+                    const [, resultVar, expression] = equationMatch;
+                    
+                    try {
+                        const result = this.evaluateExpression(expression, variables);
+                        variables[resultVar] = result;
+                        // Mostrar el resultado con formato de 4 decimales si es necesario
+                        const displayResult = typeof result === 'number' ? parseFloat(result.toFixed(4)) : result;
+                        results.push(`${resultVar} = ${displayResult}`);
+                    } catch (error) {
+                        throw new Error(`Error en ecuación "${trimmedEquation}": ${error.message}`);
+                    }
+                } else {
+                    // Si no es una asignación, evaluar como expresión directa
+                    try {
+                        const result = this.evaluateExpression(trimmedEquation, variables);
+                        // Mostrar el resultado con formato de 4 decimales si es necesario
+                        const displayResult = typeof result === 'number' ? parseFloat(result.toFixed(4)) : result;
+                        results.push(`${trimmedEquation} = ${displayResult}`);
+                    } catch (error) {
+                        throw new Error(`Error al evaluar "${trimmedEquation}": ${error.message}`);
+                    }
+                }
+            }
+            
+            if (results.length === 0) {
+                this.showResult('No se encontraron ecuaciones válidas para calcular', 'warning');
+            } else {
+                this.showResult(results.join('\n'), 'success');
+            }
+            
+        } catch (error) {
+            this.showResult(`Error: ${error.message}`, 'error');
+        }
+    }
+    
+    // Mostrar resultados en la interfaz
+    showResult(message, type = 'success') {
+        this.resultDiv.textContent = message;
+        
+        // Remover clases anteriores
+        this.resultDiv.classList.remove('result-success', 'result-error', 'result-warning');
+        
+        // Agregar clase según el tipo (importante para el estilo personalizado)
+        if (type !== 'success') {
+            this.resultDiv.classList.add(`result-${type}`);
+        }
+    }
+}
+
+// Inicializar la calculadora cuando el DOM esté listo
+document.addEventListener('DOMContentLoaded', () => {
+    new Calculator();
+});
+</script>
+</body>
+</html>
